@@ -220,14 +220,28 @@ def main() -> int:
         max_patterns=MAX_PATTERNS,
     )
 
-    OUTPUT.write_text(header + "\n".join(combined) + "\n", encoding="utf-8")
-    print(f"Wrote {len(combined)} patterns to {OUTPUT.name}", file=sys.stderr)
-
     # Guard against obvious disasters: never let the file shrink below baseline.
     if len(combined) < len(baseline):
         print("ERROR: output would shrink below baseline — aborting without write",
               file=sys.stderr)
         return 1
+
+    # Idempotency check: compare pattern lines (ignoring comments/timestamp) with
+    # the existing file. If identical, skip the write entirely so git stays clean
+    # and the daily Action doesn't make a noise-commit every run.
+    def pattern_lines(text: str) -> list[str]:
+        return [ln.strip() for ln in text.splitlines()
+                if ln.strip() and not ln.strip().startswith("#")]
+
+    if OUTPUT.exists():
+        existing = pattern_lines(OUTPUT.read_text(encoding="utf-8"))
+        if existing == combined:
+            print("No pattern changes — leaving patterns.txt untouched.",
+                  file=sys.stderr)
+            return 0
+
+    OUTPUT.write_text(header + "\n".join(combined) + "\n", encoding="utf-8")
+    print(f"Wrote {len(combined)} patterns to {OUTPUT.name}", file=sys.stderr)
     return 0
 
 
