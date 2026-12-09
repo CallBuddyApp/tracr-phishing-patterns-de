@@ -1,0 +1,76 @@
+# TRACR phishing pattern seed list — DE market.
+# Format: one case-insensitive substring per line. Lines starting with '#' are comments.
+# Matched against the DNS query domain via `contains(pattern)`.
+# Shipped with the APK; a newer version is fetched weekly from
+# BuildConfig.PHISHING_LIST_URL and merged in.
+
+# Version: 2025-12-09
+
+# --- Banking (DE) ---
+sparkasse-verify
+sparkasse-online-
+sparkasse-sicherheit
+postbank-verify
+postbank-sicherheit
+commerzbank-sicherheit
+commerzbank-tan
+volksbank-verify
+volksbank-sicher
+deutschebank-verify
+deutschebank-sicher
+ing-diba-verify
+ing-diba-sicher
+dkb-sicher
+dkb-verify
+n26-verify
+n26-sicher
+revolut-verify
+
+# --- Parcel services (DE) ---
+dhl-tracking-
+dhl-paket-
+dhl-zustellung
+dhl-versand-
+dpd-tracking
+dpd-paket-
+hermes-paket-
+hermes-tracking
+gls-tracking
+gls-zustellung-
+ups-tracking-de
+fedex-tracking-de
+
+# --- Payment / wallet lookalikes ---
+paypa1.com
+paypal-secure
+paypal-verify
+paypal-konto
+paypal-sicherheit
+klarna-verify
+klarna-konto
+giropay-verify
+sofortueberweisung-
+
+# --- Tech giant impersonation ---
+apple-id-verify
+apple-support-
+icloud-verify
+google-verify
+google-security-alert
+microsoft-verify
+microsoft-security
+amazon-verify
+amazon-security
+amazon-konto-
+facebook-verify
+facebook-security
+netflix-payment
+netflix-verify
+
+# --- Government / official impersonation (DE/AT/CH) ---
+elster-verify
+elster-steuer-
+finanzamt-portal
+bundesagentur-verify
+rentenversicherung-verify
+krankenkasse-verify
