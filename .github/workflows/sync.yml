@@ -1,0 +1,46 @@
+name: Sync phishing patterns
+
+on:
+  schedule:
+    # Daily at 06:00 UTC (07:00 CET / 08:00 CEST). Picks up overnight scam waves.
+    - cron: '0 6 * * *'
+  workflow_dispatch: {}   # allows manual trigger from the Actions tab
+
+concurrency:
+  # If a previous run is still going, replace it. Avoids race on push.
+  group: sync-patterns
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to commit + push patterns.txt
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run aggregator
+        run: python3 scripts/aggregate.py
+
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          git config user.name  'tracr-sync-bot'
+          git config user.email 'noreply@tracr.app'
+          git add patterns.txt
+          if git diff --cached --quiet; then
+            echo "No changes — skipping commit."
+            exit 0
+          fi
+          # Count only pattern lines (not header/comments) for the message.
+          added=$(git diff --cached patterns.txt   | grep -cE '^\+[a-z0-9]' || true)
+          removed=$(git diff --cached patterns.txt | grep -cE '^-[a-z0-9]' || true)
+          total=$(grep -cE '^[a-z0-9]' patterns.txt || true)
+          git commit -m "Auto-sync: +${added} / -${removed} (total ${total})"
+          git push
